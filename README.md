@@ -1,6 +1,10 @@
 # Complete Parameterized Approximation Complexity Classification of $`T^k_G(x, y)`$ (`ORB-PHYS-77` / `ARXC-30110`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24704062.svg)](https://doi.org/10.5281/zenodo.24704062)
 [![Unsolved Science PR #3146](https://img.shields.io/badge/unsolved--science-PR%20%233146-blue)](https://github.com/Okidoki9903/unsolved-science/pull/3146)
+
+- **Zenodo Archive (v1.0.0):** [https://doi.org/10.5281/zenodo.24704062](https://doi.org/10.5281/zenodo.24704062) ([Record 24704062](https://zenodo.org/records/24704062))
+- **Concept DOI (all versions):** [https://doi.org/10.5281/zenodo.24704061](https://doi.org/10.5281/zenodo.24704061)
 
 A **self-contained pure Lean 4 (`v4.36.0`) core formalization** and standalone mathematical paper completing the parameterized sign-plus-magnitude approximation complexity (**FPTRAS**) classification of the parameterized Tutte polynomial
 $$T^k_G(x, y) = \sum_{A \in \binom{E(G)}{k}} (x-1)^{k(A)-k(E(G))}\,(y-1)^{k(A)+k-|V(G)|}$$
