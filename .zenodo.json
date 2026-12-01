@@ -1,0 +1,38 @@
+{
+  "title": "Complete Parameterized Approximation Complexity Classification of the Parameterized Tutte Polynomial in Lean 4",
+  "upload_type": "software",
+  "access_right": "open",
+  "description": "Complete machine-checked resolution of ORB-PHYS-77 from OpenProblemBench (arXiv:2610.11118v1): complete parameterized sign-plus-magnitude approximation complexity (FPTRAS) classification of T^k_G(x, y) across all rational points (x-1)(y-1) not in [0, 1] on simple graphs, completing Roth, Schmitt, and Wellnitz (ICALP 2021). Proves via exact hyperbola factorization T^k_G(x, y) = (x-1)^{n-k(E)-k} P_{G,k}(q), uniform second-moment bounds for q > 1, and constructive leaf-stripping Simple-Graph Cycle Injection Bounds c_{>=1}(G,k) <= C(m, k-1) C(2k-2, 2) with explicit domination threshold for q < 0 that every rational point in Q^2 admits an unconditional FPTRAS, alongside #BIS-hardness of non-parameterized FPRAS for q > 2. Formalized in pure Lean 4.36.0 core (ParamTutteDichotomy.lean, 2,842 lines, 592 declarations audited to standard axioms [propext, Classical.choice, Quot.sound] only, zero external imports, zero sorry) with pure-stdlib Python checks (verify_all.py).",
+  "creators": [
+    {
+      "name": "sntntHb"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "Tutte polynomial",
+    "parameterized complexity",
+    "FPTRAS",
+    "approximate counting",
+    "cycle rank",
+    "Lean 4",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2610.11118v1",
+      "relation": "references",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "arXiv:2011.03433",
+      "relation": "references",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "10.4230/LIPIcs.ICALP.2021.108",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ]
+}

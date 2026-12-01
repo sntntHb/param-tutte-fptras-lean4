@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Complete Parameterized Approximation Complexity Classification of the Parameterized Tutte Polynomial $T^k_G(x, y)$}
+\author{sntntHb}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Roth, Schmitt, and Wellnitz (ICALP 2021) introduced the parameterized Tutte polynomial $T^k_G(x, y)$—restricting the defining state sum of the classical Tutte polynomial on simple undirected graphs $G = (V, E)$ to edge subsets of cardinality $k$—and completely classified both its exact computation complexity over $\mathbb{Q}^2$ and its randomized approximation complexity whenever $(x-1)(y-1) \in [0, 1]$, leaving open every rational pair with $(x-1)(y-1) \notin [0, 1]$ (OpenProblemBench \texttt{ORB-PHYS-77}). We complete this parameterized approximation classification: \textbf{every rational pair $(x, y) \in \mathbb{Q}^2$ admits an unconditional FPTRAS} in the sign-plus-magnitude approximation model. For $q = (x-1)(y-1) > 1$, factoring out the hyperbola prefactor $(x-1)^{n - k(E) - k}$ leaves the positive polynomial $P_{G,k}(q) = \sum_{A \in \binom{E}{k}} q^{\nu(A)}$ with relative second moment bounded by $q^k$, giving an unconditional median-of-means FPTRAS. For $q < 0$, despite sign cancellations on small graphs, constructive leaf-stripping on simple graphs proves the cycle-injection bound $c_{\ge 1}(G, k) \le \binom{m}{k-1}\binom{2k-2}{2}$, forcing acyclic subsets to dominate ($P_{G,k}(q) \ge \frac{1}{2}\binom{m}{k} > 0$) whenever $m \ge m_0(q, k)$, while exact FPT enumeration solves $m < m_0(q, k)$. Complementarily, for non-parameterized complexity, we prove that $T^k_G(x, y)$ admits no FPRAS for $(x-1)(y-1) > 2$ unless $\mathsf{\#BIS}$ admits an FPRAS. The complete algebraic and combinatorial core is formalized in pure Lean~4 (\texttt{v4.36.0} core, zero external imports, zero \texttt{sorry}) and verified computationally.
+\end{abstract}
+
+\section{Introduction}
+
+For a finite simple undirected graph $G = (V, E)$ with $|V| = n$, $|E| = m$, and component count $k(A)$ of $(V, A)$, the parameterized Tutte polynomial of Roth, Schmitt, and Wellnitz~\cite{RSW2021} is defined for $(x, y) \in \mathbb{Q}^2$ and $k \in \mathbb{N}$ by
+\[
+T^k_G(x, y) := \sum_{A \in \binom{E}{k}} (x - 1)^{k(A) - k(E)}\, (y - 1)^{k(A) + k - n}.
+\]
+In the sign-plus-magnitude approximation model, an FPTRAS outputs $(\widehat{M}, \hat{s}) \in \mathbb{Q}_{\ge 0} \times \{-1, 0, +1\}$ in time $f(k) \cdot \mathrm{poly}(|G|, \varepsilon^{-1}, \log(1/\delta))$ such that $\hat{s} = \operatorname{sgn}(T^k_G(x, y))$ and $(1-\varepsilon)|T^k_G(x, y)| \le \widehat{M} \le (1+\varepsilon)|T^k_G(x, y)|$ with probability at least $1 - \delta$; it is an FPRAS when $f$ is polynomial in $k$. While~\cite{RSW2021} established an FPTRAS for $(x-1)(y-1) \in [0, 1]$ via log-concavity of graphic matroid bases~\cite{ALOV2019}, every point with $q := (x-1)(y-1) \notin [0, 1]$ remained open (\texttt{ORB-PHYS-77}~\cite{OpenProblemBench}).
+
+\begin{theorem}[Complete FPTRAS Classification]
+\label{thm:fptras}
+For every rational pair $(x, y) \in \mathbb{Q}^2$ with $(x-1)(y-1) \notin [0, 1]$ (both $q > 1$ and $q < 0$), $T^k_G(x, y)$ on simple graphs admits an unconditional FPTRAS. Combined with~\cite{RSW2021}, every point $(x, y) \in \mathbb{Q}^2$ admits an FPTRAS.
+\end{theorem}
+
+\begin{theorem}[Auxiliary FPRAS Hardness]
+\label{thm:fpras}
+For every $(x, y) \in \mathbb{Q}^2$ with $(x-1)(y-1) > 2$, $T^k_G(x, y)$ admits no (non-parameterized) FPRAS unless $\mathsf{\#BIS}$ admits an FPRAS.
+\end{theorem}
+
+\section{Hyperbola Factorization and Scaling}
+
+Assume $q = (x-1)(y-1) \notin [0, 1]$, so $u := x-1 \neq 0$ and $v := y-1 \neq 0$. (Trivially $T^k_G(x,y) = 0$ if $k > m$, and $T^0_G(x,y) = u^{n - k(E)}$.) For $A \in \binom{E}{k}$, the nullity (cyclomatic number) $\nu(A) := k(A) + k - n$ satisfies $0 \le \nu(A) \le k$ and $k(A) - n = \nu(A) - k$. Hence every summand factors as
+\[
+u^{k(A)-k(E)} v^{\nu(A)} = u^{n - k(E) - k} (u v)^{\nu(A)} = u^{n - k(E) - k} q^{\nu(A)},
+\]
+giving the hyperbola factorization identity
+\begin{equation}
+\label{eq:hyp}
+T^k_G(x, y) = (x - 1)^{n - k(E) - k}\, P_{G, k}(q), \qquad P_{G, k}(q) := \sum_{A \in \binom{E}{k}} q^{\nu(A)} = \sum_{j=0}^k c_j(G, k)\, q^j,
+\end{equation}
+and the same-hyperbola scaling law $T^k_G(x_2, y_2) = \bigl(\frac{x_2 - 1}{x_1 - 1}\bigr)^{n - k(E) - k} T^k_G(x_1, y_1)$ whenever $(x_1-1)(y_1-1) = (x_2-1)(y_2-1) \neq 0$. Since $n - k(E) - k$ is computable in deterministic polynomial time, sign-plus-magnitude approximation of $T^k_G(x, y)$ reduces exactly to that of $P_{G, k}(q)$ for $1 \le k \le m$.
+
+\section{Unconditional FPTRAS for $q > 1$}
+
+When $q > 1$ and $1 \le k \le m$, $0 \le \nu(A) \le k$ yields $1 \le q^{\nu(A)} \le q^k$. Thus $P_{G, k}(q) \ge \binom{m}{k} > 0$, fixing the exact sign $\operatorname{sgn}(T^k_G(x, y)) = \operatorname{sgn}\bigl((x-1)^{n - k(E) - k}\bigr)$ deterministically. Drawing $A \sim \mathrm{Unif}\bigl(\binom{E}{k}\bigr)$ and setting $X = q^{\nu(A)}$ yields $\mathbb{E}[X] \ge 1$ and
+\[
+\frac{\mathbb{E}[X^2]}{\mathbb{E}[X]^2} \le \frac{q^k \mathbb{E}[X]}{\mathbb{E}[X]^2} \le q^k.
+\]
+Using a median-of-means estimator with $N = \lceil 4 q^k / \varepsilon^2 \rceil$ samples per block across $T = 2\lceil 2\ln(2/\delta) \rceil + 1$ independent blocks outputs an $(\varepsilon, \delta)$-approximation of $\mathbb{E}[X]$ in $O(q^k \varepsilon^{-2} \log(1/\delta)\,\mathrm{poly}(|G|))$ time, giving an unconditional FPTRAS for $q > 1$.
+
+\section{Unconditional FPTRAS for $q < 0$}
+
+For $q < 0$, terms $q^{\nu(A)}$ alternate in sign, and negative evaluations occur on small graphs (for example, $T^3_{K_3}(2, 0) = -1 < 0$). Nevertheless, on simple graphs, acyclic $k$-subsets overwhelm cyclic subsets above an FPT edge threshold $m_0(q, k)$.
+
+\begin{lemma}[Simple-Graph Cycle Injection Bound]
+\label{lem:cycleinj}
+For every simple undirected graph $G = (V, E)$ with $|E| = m$ and every $k \ge 1$,
+\[
+c_{\ge 1}(G, k) := \bigl|\{A \in \binom{E}{k} : \nu(A) > 0\}\bigr| \le \binom{m}{k - 1}\binom{2k - 2}{2}.
+\]
+\end{lemma}
+
+\begin{proof}
+For any $A \in \binom{E}{k}$ with $\nu(A) > 0$, iteratively delete degree-$1$ leaf edges of $(V, A)$. Deleting a leaf edge removes $1$ edge and increases $k(A)$ by $1$, preserving $\nu$. Termination yields a non-empty $2$-core $A' \subseteq A$ in which every vertex incident to $A'$ has degree at least $2$. Let $e^* \in A'$ be its lexicographically least edge; then both endpoints of $e^*$ remain endpoints of $B := A \setminus \{e^*\} \in \binom{E}{k - 1}$. Because $G$ is simple and $e^*$ is uniquely determined by its two endpoints, the map $A \mapsto (B, e^*)$ is injective, and given $B$ (whose multiset of endpoints has cardinality $2(k-1)$), at most $\binom{2k-2}{2}$ edges $e^* \in E$ can have both endpoints among those vertices.
+\end{proof}
+
+\begin{lemma}[Acyclic Domination Above Threshold]
+\label{lem:dom}
+Let $k \ge 1$, $q < 0$, $U(q, k) := 1 + |q|^k$, and $m_0(q, k) := k + 2(1 + U(q, k)) k \binom{2k-2}{2}$. Whenever $m \ge m_0(q, k)$, we have
+\[
+P_{G, k}(q) \ge \frac{1}{2}\binom{m}{k} > 0.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\nu(A) = 0$ contributes $1$ and $|q^{\nu(A)} - 1| \le 1 + U(q, k)$ for $\nu(A) \ge 1$, Lemma~\ref{lem:cycleinj} and $k\binom{m}{k} = (m - k + 1)\binom{m}{k-1}$ give
+\[
+2(1 + U(q, k)) k\, c_{\ge 1}(G, k) \le 2(1 + U(q, k)) k \binom{2k-2}{2} \binom{m}{k-1} \le k\binom{m}{k},
+\]
+whence $P_{G, k}(q) \ge \binom{m}{k} - (1 + U(q, k))c_{\ge 1}(G, k) \ge \frac{1}{2}\binom{m}{k} > 0$.
+\end{proof}
+
+Combining Lemmas~\ref{lem:cycleinj} and~\ref{lem:dom} resolves $q < 0$:
+\begin{itemize}
+\item When $1 \le k \le m < m_0(q, k)$, brute-force enumeration evaluates $T^k_G(x, y)$ exactly in $\binom{m}{k}\mathrm{poly}(|G|) \le \binom{m_0(q,k)}{k}\mathrm{poly}(|G|)$ FPT time.
+\item When $m \ge m_0(q, k)$, Lemma~\ref{lem:dom} fixes $\operatorname{sgn}(T^k_G(x, y)) = \operatorname{sgn}((x-1)^{n - k(E) - k})$ and gives $\mathbb{E}[X] \ge 1/2$, $\mathbb{E}[X^2]/\mathbb{E}[X]^2 \le 4\,U(q, k)^2$ for $X = q^{\nu(A)}$, yielding an unconditional median-of-means FPTRAS.
+\end{itemize}
+This completes the proof of Theorem~\ref{thm:fptras}.
+
+\section{Non-Parameterized FPRAS Hardness for $q > 2$}
+
+Suppose $T^k_G(x, y)$ admitted a non-parameterized FPRAS at some $(x, y) \in \mathbb{Q}^2$ with $q = (x-1)(y-1) > 2$. By same-hyperbola scaling in~\eqref{eq:hyp}, $(x, y)$ scales in polynomial time to $(2, 1+q)$, which would therefore also admit an FPRAS. Partitioning $2^E$ by edge cardinality $k \in \{0, \dots, m\}$ gives
+\[
+T_G(2, 1+q) = \sum_{k=0}^m T^k_G(2, 1+q),
+\]
+where every summand $T^k_G(2, 1+q) \ge 0$ is non-negative because $2 \ge 1$ and $1+q \ge 1$. Running the assumed FPRAS at precision $(\varepsilon, \delta/(m+1))$ for each $k$ and summing yields an FPRAS for $T_G(2, 1+q)$ with zero sign cancellation, contradicting the theorem of Goldberg and Jerrum~\cite{GJ2012} unless $\mathsf{\#BIS}$ admits an FPRAS. This proves Theorem~\ref{thm:fpras}.
+
+\section{Formal Verification}
+
+The accompanying pure Lean~4 (\texttt{v4.36.0} core) file \texttt{ParamTutteDichotomy.lean} (2,842 lines, zero external imports, zero \texttt{sorry}, zero \texttt{native\_decide}, audited across 592 declarations using only \texttt{[propext, Classical.choice, Quot.sound]}) formalizes all algebraic, graph-theoretic, leaf-stripping cycle-injection, domination, second-moment, and Tutte-partition theorems above. An independent pure-stdlib Python verifier (\texttt{verify\_all.py}) checks exact rational identities, bounds across 14 graphs and 10 parameter pairs, $K_{11}$ domination, and end-to-end FPTRAS runs.
+
+\begin{thebibliography}{9}
+\bibitem{RSW2021} M.~Roth, J.~Schmitt, and P.~Wellnitz, \emph{Detecting and counting small subgraphs, and evaluating a parameterized Tutte polynomial: lower bounds via toroidal grids and Cayley graph expanders}, ICALP 2021, LIPIcs vol.~198, art.~108, arXiv:2011.03433.
+\bibitem{ALOV2019} N.~Anari, K.~Liu, S.~Oveis Gharan, and C.~Vinzant, \emph{Log-concave polynomials II: high-dimensional walks and an FPRAS for counting bases of a matroid}, STOC 2019, pp.~1--12.
+\bibitem{GJ2012} L.~A.~Goldberg and M.~Jerrum, \emph{Inapproximability of the Tutte polynomial}, Information and Computation \textbf{206} (2008), 908--929; \emph{Inapproximability of the Tutte polynomial of a planar graph}, Computational Complexity \textbf{21} (2012), 605--643.
+\bibitem{OpenProblemBench} Z.~Li et al., \emph{OpenProblemBench: Benchmarking AI on Open Problems in the Foundational Theoretical Sciences}, arXiv:2610.11118v1, 2026 (Problem \texttt{ORB-PHYS-77}).
+\end{thebibliography}
+
+\end{document}
