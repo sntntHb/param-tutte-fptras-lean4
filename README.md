@@ -1,5 +1,7 @@
 # Complete Parameterized Approximation Complexity Classification of $`T^k_G(x, y)`$ (`ORB-PHYS-77` / `ARXC-30110`)
 
+[![Verify Lean 4](https://github.com/sntntHb/param-tutte-fptras-lean4/actions/workflows/verify.yml/badge.svg)](https://github.com/sntntHb/param-tutte-fptras-lean4/actions/workflows/verify.yml)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24704062.svg)](https://doi.org/10.5281/zenodo.24704062)
 [![Unsolved Science PR #3146](https://img.shields.io/badge/unsolved--science-PR%20%233146-blue)](https://github.com/Okidoki9903/unsolved-science/pull/3146)
 
